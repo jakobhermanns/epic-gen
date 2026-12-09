@@ -207,6 +207,19 @@ svg.i{width:16px;height:16px;flex:none;display:block}
 .cp-i[aria-selected="true"] .mi-k{opacity:1}
 @media (hover:hover) and (pointer:fine){.cp-i:hover{background:var(--field-h)}}
 .cp-sep{height:1px;background:var(--line);margin:2px -10px}
+.cp-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px}
+.cp-e{opacity:.5}
+.cp-row:hover .cp-e,.cp-e:focus-visible,.cp-e[aria-pressed="true"]{opacity:1}
+.cp-e[aria-pressed="true"]{background:var(--field);color:var(--text)}
+.cp-new{color:var(--text-2)}
+.cr-s.plus{display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--line);color:var(--text-2)}
+.cr-s.plus .i{width:12px;height:12px}
+.cp-ed{display:grid;gap:6px;margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
+.cp-edr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center}
+.cp-well{-webkit-appearance:none;appearance:none;width:var(--row);height:var(--row);padding:0;border:0;border-radius:var(--r);background:none;cursor:pointer;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(127,127,127,.3)}
+.cp-well::-webkit-color-swatch-wrapper{padding:0}
+.cp-well::-webkit-color-swatch{border:0;border-radius:var(--r)}
+.cp-well::-moz-color-swatch{border:0;border-radius:var(--r)}
 
 /* scrub field (drag to scrub, click to type) */
 .sf{position:relative;height:var(--row);border-radius:var(--r);background:var(--field);overflow:hidden;cursor:ew-resize;user-select:none;touch-action:none;transition:background .16s var(--ease-out)}
@@ -2558,6 +2571,7 @@ const ICON = (() => {
     copy: s('<rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/>'),
     save: s('<path d="M4 2.5h6.5l3 3v7a1 1 0 0 1-1 1h-8.5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1Z"/><path d="M5.5 2.5v3h4v-3M5 13.5v-4h6v4"/>'),
     chevron: s('<path d="m4.5 6.25 3.5 3.5 3.5-3.5"/>'),
+    edit: s('<path d="M3 13l.7-2.8 7.1-7.1a1.3 1.3 0 0 1 1.8 0l.3.3a1.3 1.3 0 0 1 0 1.8l-7.1 7.1L3 13Z"/><path d="m9.7 4.2 2.1 2.1"/>'),
   };
 })();
 
@@ -2627,27 +2641,26 @@ const Brand = (() => {
     // the 2026 palette first: base, surfaces, detail, light, signal
     { name: 'Midnight', hex: '#00142D', role: 'primary' },
     { name: 'Slate', hex: '#26334A', role: 'surface' },
-    { name: 'Silver', hex: '#C8D0DA', role: 'primary' },
+    { name: 'Silver', hex: '#C0C8D3', role: 'primary' },
     { name: 'Pearl', hex: '#F5F7FA', role: 'primary' },
     { name: 'Hyper Lime', hex: '#B6EA00', role: 'primary' },
-    { name: 'Seashell Grey', hex: '#DDDCD8', role: 'primary' },
     { name: 'Pure White', hex: '#FFFFFF', role: 'primary' },
     { name: 'Pure Black', hex: '#000000', role: 'primary' },
-    { name: 'Sapphire', hex: '#004992', role: 'accent' },
-    { name: 'Ruby', hex: '#FF1322', role: 'accent' },
-    { name: 'Diamond', hex: '#CCE6ED', role: 'accent' },
   ];
   /* Brand book, Gradients page: allowed pairs. a sits top left, b (bright) bottom right */
+  /* Seashell Grey, Sapphire, Ruby and Diamond left the palette (Dec 2026). Their pairs keep their place in the list,
+     because looks store a pair by its index, but `old` keeps them out of the menu */
+  const RETIRED = ['#DDDCD8', '#004992', '#FF1322', '#CCE6ED'];
   const GRADIENTS = [
-    { name: 'Midnight to Lime', a: '#00142D', b: '#B6EA00' }, { name: 'Midnight to Seashell', a: '#00142D', b: '#DDDCD8' },
-    { name: 'Midnight to White', a: '#00142D', b: '#FFFFFF' }, { name: 'Midnight to Sapphire', a: '#00142D', b: '#004992' },
-    { name: 'Midnight to Ruby', a: '#00142D', b: '#FF1322' }, { name: 'Midnight to Diamond', a: '#00142D', b: '#CCE6ED' },
-    { name: 'Diamond to Lime', a: '#CCE6ED', b: '#B6EA00' }, { name: 'White to Ruby', a: '#FFFFFF', b: '#FF1322' },
-    { name: 'White to Sapphire', a: '#FFFFFF', b: '#004992' }, { name: 'White to Diamond', a: '#FFFFFF', b: '#CCE6ED' },
-    { name: 'Ruby to Lime', a: '#FF1322', b: '#B6EA00' },
+    { name: 'Midnight to Lime', a: '#00142D', b: '#B6EA00' }, { name: 'Midnight to Seashell', a: '#00142D', b: '#DDDCD8', old: true },
+    { name: 'Midnight to White', a: '#00142D', b: '#FFFFFF' }, { name: 'Midnight to Sapphire', a: '#00142D', b: '#004992', old: true },
+    { name: 'Midnight to Ruby', a: '#00142D', b: '#FF1322', old: true }, { name: 'Midnight to Diamond', a: '#00142D', b: '#CCE6ED', old: true },
+    { name: 'Diamond to Lime', a: '#CCE6ED', b: '#B6EA00', old: true }, { name: 'White to Ruby', a: '#FFFFFF', b: '#FF1322', old: true },
+    { name: 'White to Sapphire', a: '#FFFFFF', b: '#004992', old: true }, { name: 'White to Diamond', a: '#FFFFFF', b: '#CCE6ED', old: true },
+    { name: 'Ruby to Lime', a: '#FF1322', b: '#B6EA00', old: true },
     // 2026 palette (added last so saved looks keep their gradient)
-    { name: 'Silver to Pearl', a: '#C8D0DA', b: '#F5F7FA' }, { name: 'Midnight to Slate', a: '#00142D', b: '#26334A' },
-    { name: 'Silver to Slate', a: '#C8D0DA', b: '#97A1AF' },   // Silver a third of the way into Slate, as in Jakob's artboard 3
+    { name: 'Silver to Pearl', a: '#C0C8D3', b: '#F5F7FA' }, { name: 'Midnight to Slate', a: '#00142D', b: '#26334A' },
+    { name: 'Silver to Slate', a: '#C0C8D3', b: '#97A1AF' },   // Silver a third of the way into Slate, as in Jakob's artboard 3
   ];
   /* original.svg (viewBox 610.02 x 492.38). frames = inner-copy offsets of
      1.svg ... 7.svg (down is +) as a fraction of the emblem height. */
@@ -2988,10 +3001,12 @@ const Brand = (() => {
   function load() {
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { saved = null; }
-    const palette = saved && Array.isArray(saved.palette) && saved.palette.length ? saved.palette.filter((p) => U.isHex(p.hex)).map((p) => ({ name: String(p.name || p.hex).slice(0, 24), hex: U.normHex(p.hex), role: ['primary', 'surface', 'accent'].includes(p.role) ? p.role : 'primary' })) : U.clone(DEFAULT_PALETTE);
+    const palette = saved && Array.isArray(saved.palette) && saved.palette.length ? saved.palette.filter((p) => U.isHex(p.hex)).map((p) => ({ name: String(p.name || p.hex).slice(0, 24), hex: U.normHex(p.hex), role: ['primary', 'surface', 'accent'].includes(p.role) ? p.role : 'primary', ...(p.custom ? { custom: true } : {}) })) : U.clone(DEFAULT_PALETTE);   // custom: made in a colour field, not from the brand book
     // Surface 1 and 2 were retired for Pure Black: take them out of palettes saved before, and add black
     const gone = ['#282D4A', '#202540'];
-    for (let i = palette.length - 1; i >= 0; i--) if (gone.includes(palette[i].hex.toUpperCase())) palette.splice(i, 1);
+    for (let i = palette.length - 1; i >= 0; i--) { const h = palette[i].hex.toUpperCase(); if (gone.includes(h) || (RETIRED.includes(h) && !palette[i].custom)) palette.splice(i, 1); }
+    // Silver went from #C8D0DA to #C0C8D3
+    for (const p of palette) if (p.hex.toUpperCase() === '#C8D0DA' && !p.custom) p.hex = '#C0C8D3';
     if (!palette.some((p) => p.hex.toUpperCase() === '#000000')) palette.splice(Math.min(4, palette.length), 0, { name: 'Pure Black', hex: '#000000', role: 'primary' });
     // the 2026 palette: Navy and Lime are renamed, Slate, Silver and Pearl are added up front
     for (const p of palette) { const h = p.hex.toUpperCase(); if (h === '#00142D') p.name = 'Midnight'; if (h === '#B6EA00') p.name = 'Hyper Lime'; }
@@ -3318,7 +3333,7 @@ const Look = (() => {
     tone: { contrast: 1.15, brightness: 0, gamma: 1, threshold: 0.04, invert: false, smoothing: 0 },
     grid: { layout: 'grid', columns: 24, rowSpacing: 0.6, colSpacing: 1, margin: 0, offsetX: 0, offsetY: 0 },
     glyph: { emblem: 'original', drive: 'both', side: 'enter', snap: false, minSize: 0.1, maxSize: 0.9, revealMin: 0.15, stages: 0, stretch: 1, stretchLum: 0 },
-    color: { bg: '#00142D', fg: '#B6EA00', hi: '#CCE6ED', mode: 'solid', opacity: 1, opLow: 0.35, fade: false, transparent: false, bgMode: 'solid', bgPair: 0, bgFlip: false },
+    color: { bg: '#00142D', fg: '#B6EA00', hi: '#F5F7FA', mode: 'solid', opacity: 1, opLow: 0.35, fade: false, transparent: false, bgMode: 'solid', bgPair: 0, bgFlip: false },
     warp: { type: 'off', amount: 0.6, angle: 0, depth: 2.4, radius: 0.8, cx: 0.5, cy: 0.5, scale: 0.5, twist: 0.5, anim: 'still', follow: 'scale', surface: true },
     system: 'halftone',
     halftone: { screen: 'size', levels: 'binary', jitter: 0 },
@@ -3328,15 +3343,17 @@ const Look = (() => {
     backdrop: { on: false, scale: 3.5, color: '#00142D', opacity: 1, drift: 1 },
     mark: { shape: 'emblem', minSize: 0.3, maxSize: 0.9, weight: 0.08, orient: 'align', depthFade: 0.5, jitter: 0 },
     motion: { loop: 4, ease: [0.83, 0, 0.17, 1], hold: 0.3, wave: 'off', spread: 0.5, drift: 0 },
+    swatches: [],   // the custom colours this look uses ({name, hex}); see validate
   };
 
-  const PAGES = { studio: DEFAULT };
+  const PAGES = { studio: DEFAULT }, FIX = {};
   let page = 'studio';
-  /* a page adds its own document parts (ranges, enums, defaults) */
+  /* a page adds its own document parts (ranges, enums, defaults), and a fix(look, defaults, palette) for whatever those cannot check */
   function register(p, o) {
     Object.assign(SPEC, o.spec || {});
     for (const k in o.enums || {}) ENUMS[k] = o.enums[k];
     PAGES[p] = U.merge(DEFAULT, o.defaults || {});
+    if (o.fix) FIX[p] = o.fix;
   }
   function validate(input, palette) {
     const D = PAGES[page], L = U.merge(D, input || {});
@@ -3363,6 +3380,14 @@ const Look = (() => {
       if (!hexes.includes(L.backdrop.color)) L.backdrop.color = nearest(L.backdrop.color, hexes);
     }
     if (L.source.kind === 'image' || L.source.kind === 'video') { /* media is attached at runtime */ }
+    if (FIX[page]) FIX[page](L, D, palette);
+    // the custom colours a look uses travel with it, by name and hex, so it opens with them anywhere (Store adopts them)
+    if (palette && palette.length) {
+      const used = new Set();
+      const scan = (v, k) => { if (k === 'swatches') return; if (typeof v === 'string') { if (/^#[0-9a-f]{6}$/i.test(v)) used.add(v.toUpperCase()); } else if (v && typeof v === 'object') for (const kk in v) scan(v[kk], kk); };
+      scan(L);
+      L.swatches = palette.filter((p) => p.custom && used.has(p.hex.toUpperCase())).map((p) => ({ name: p.name, hex: p.hex }));
+    } else L.swatches = Array.isArray(L.swatches) ? L.swatches.filter((q) => q && U.isHex(q.hex)).slice(0, 24).map((q) => ({ name: String(q.name || q.hex).slice(0, 24), hex: U.normHex(q.hex) })) : [];
     return L;
   }
   function nearest(hex, list) {
@@ -4324,12 +4349,14 @@ const Store = (() => {
   let look = null, palette = [], pending = null;
   const past = [], future = [], subs = new Set();
   const emit = (path) => { for (const f of subs) f(path); };
+  const silver = (s) => s && s.replace(/#C8D0DA/gi, '#C0C8D3');   // Silver changed (Dec 2026): working and saved looks follow
   const save = U.debounce(() => { try { localStorage.setItem(KEY(), JSON.stringify(look)); } catch (e) { /* quota */ } }, 300);
   let fresh = false;   // nothing saved on this device yet: a first visit (or a private window)
   function init(pal) {
     palette = pal;
     let saved = null;
-    try { saved = JSON.parse(localStorage.getItem(KEY()) || 'null'); } catch (e) { saved = null; }
+    try { saved = JSON.parse(silver(localStorage.getItem(KEY())) || 'null'); } catch (e) { saved = null; }
+    adopt(saved);
     look = Look.validate(saved || Look.DEFAULT, palette);
     fresh = !saved;
     // the Source page always opens on Image, ready for a drop (no file dialog until someone clicks Image);
@@ -4338,6 +4365,26 @@ const Store = (() => {
     else if (look.source.kind === 'image' || look.source.kind === 'video') look.source.kind = 'shape';
   }
   const get = () => look;
+  /* custom colours travel with a look (look.swatches): the ones this palette lacks join it, so the look keeps its colours */
+  function adopt(L) {
+    let added = false;
+    for (const q of (L && Array.isArray(L.swatches) ? L.swatches.slice(0, 24) : [])) {
+      if (!q || !U.isHex(q.hex)) continue;
+      const hex = U.normHex(q.hex);
+      if (palette.some((p) => p.hex.toUpperCase() === hex)) continue;
+      palette.push({ name: String(q.name || hex).slice(0, 24), hex, role: 'primary', custom: true }); added = true;
+    }
+    if (added && Engine.st.brand) Brand.save(Engine.st.brand);
+  }
+  /* a palette colour changed its value: every place the look uses it follows */
+  function recolor(from, to, o = {}) {
+    snapshot();
+    const F = String(from).toUpperCase();
+    const swap = (v) => (typeof v === 'string' ? (v.toUpperCase() === F ? to : v) : Array.isArray(v) ? v.map(swap) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, swap(x)])) : v);
+    look = Look.validate(swap(look), palette);
+    emit('*'); save();
+    if (o.commit !== false) commit();
+  }
   function snapshot() { if (pending == null) pending = JSON.stringify(look); }
   function set(path, value, o = {}) {
     snapshot();
@@ -4356,6 +4403,7 @@ const Store = (() => {
   function replace(next, o = {}) {
     snapshot();
     const keepMedia = look.source.kind === 'image' || look.source.kind === 'video';
+    adopt(next);
     look = Look.validate(next, palette);
     if (o.keepSource && keepMedia) { /* caller decides */ }
     emit('*'); save();
@@ -4374,10 +4422,10 @@ const Store = (() => {
   const canRedo = () => future.length > 0;
   const subscribe = (f) => { subs.add(f); return () => subs.delete(f); };
   /* saved looks */
-  const savedList = () => { try { return JSON.parse(localStorage.getItem(SAVED()) || '[]'); } catch (e) { return []; } };
+  const savedList = () => { try { return JSON.parse(silver(localStorage.getItem(SAVED())) || '[]'); } catch (e) { return []; } };
   const saveLook = (name, thumb) => { const l = savedList(); const item = { id: 'u' + Date.now().toString(36), name, look: U.clone(look), thumb }; l.unshift(item); try { localStorage.setItem(SAVED(), JSON.stringify(l.slice(0, 24))); } catch (e) { return null; } return item; };
   const deleteLook = (id) => { const l = savedList().filter((x) => x.id !== id); try { localStorage.setItem(SAVED(), JSON.stringify(l)); } catch (e) { /* ignore */ } };
-  return { init, get, set, patch, replace, commit, undo, redo, setPalette, canUndo, canRedo, subscribe, savedList, saveLook, deleteLook, get fresh() { return fresh; }, forget: () => { past.length = 0; future.length = 0; pending = null; emit('history'); } };
+  return { init, get, set, patch, replace, recolor, commit, undo, redo, setPalette, canUndo, canRedo, subscribe, savedList, saveLook, deleteLook, get fresh() { return fresh; }, forget: () => { past.length = 0; future.length = 0; pending = null; emit('history'); } };
 })();
 
 /* =====================================================================
@@ -4620,6 +4668,36 @@ const UI = (() => {
     }
     return reg({ node, update });
   }
+  /* colours made in a colour field (custom: true) sit in the palette beside the brand colours, on every page.
+     They can be renamed, given another value (every place the look uses one follows) and removed */
+  const Custom = {
+    pal: () => Engine.st.brand.palette,
+    keep() { Brand.save(Engine.st.brand); },
+    add(from) {
+      const pal = this.pal(), has = (h) => pal.some((p) => p.hex.toUpperCase() === h);
+      const rgb = U.hex2rgb(U.isHex(from) ? from : '#FFFFFF').map((v) => Math.round(v * 255));
+      const hx = (c) => '#' + c.map((v) => U.clamp(v, 0, 255).toString(16).padStart(2, '0')).join('').toUpperCase();
+      // it starts from the colour in the field, a step off it: the same value twice would be two rows nobody can tell apart
+      let hex = hx(rgb);
+      for (let k = 1; has(hex) && k < 255; k++) hex = hx([rgb[0], rgb[1], rgb[2] + (rgb[2] < 128 ? k : -k)]);
+      const names = new Set(pal.map((p) => p.name));
+      let n = 1; while (names.has('Colour ' + n)) n++;
+      const it = { name: 'Colour ' + n, hex, role: 'primary', custom: true };
+      pal.push(it); this.keep(); Store.setPalette(pal);
+      return it;
+    },
+    setHex(it, hex, o = {}) {
+      hex = U.normHex(hex);
+      if (this.pal().some((p) => p !== it && p.hex.toUpperCase() === hex)) return false;
+      const old = it.hex;
+      it.hex = hex;
+      if (old !== hex) Store.recolor(old, hex, o); else if (o.commit !== false) Store.commit();
+      if (o.commit !== false) this.keep();
+      return true;
+    },
+    rename(it, name) { it.name = String(name).slice(0, 24); this.keep(); Store.setPalette(this.pal()); },
+    remove(it) { const pal = this.pal(), i = pal.indexOf(it); if (i >= 0) pal.splice(i, 1); this.keep(); Store.setPalette(pal); },
+  };
   function colorPop(c) {
     const C = () => Store.get().color;
     const pop = el('div', { class: 'cpop', role: 'dialog', 'aria-label': c.label || 'Colour' });
@@ -4632,18 +4710,68 @@ const UI = (() => {
       return reg({ node: b, update: () => b.setAttribute('aria-selected', String(on())) });
     };
     if (c.bg) body.append(seg({ get: () => C().bgMode, onPick: (v) => Store.patch({ color: { bgMode: v, transparent: false } }), opts: [['solid', 'Solid'], ['gradient', 'Gradient']] }));
-    const solid = el('div', { class: 'cp-l', role: 'listbox' });
-    const pal = Engine.st.brand.palette.filter(c.filter || (() => true));
+    const solid = el('div', { class: 'cp-l', role: 'listbox' }), editor = el('div', { class: 'cp-ed', hidden: true });
     const cur = () => (c.path ? U.getPath(Store.get(), c.path) : C()[c.key]);
-    for (const p of pal) {
-      solid.append(item(p.hex, p.name, p.hex, () => !(c.bg && C().transparent) && String(cur()).toUpperCase() === p.hex.toUpperCase(),
-        () => (c.path ? Store.set(c.path, p.hex) : c.bg ? Store.patch({ color: { bg: p.hex, transparent: false } }) : Store.set('color.' + c.key, p.hex))));
+    const pick = (hex) => (c.path ? Store.set(c.path, hex) : c.bg ? Store.patch({ color: { bg: hex, transparent: false } }) : Store.set('color.' + c.key, hex));
+    const rowOf = new Map();
+    let editing = null;   // the custom colour whose name and value are open below the list
+    function drawEditor() {
+      editor.replaceChildren();
+      const it = editing && Custom.pal().includes(editing) ? editing : (editing = null);
+      editor.hidden = !it;
+      if (!it) return;
+      const well = el('input', { type: 'color', class: 'cp-well', 'aria-label': 'Pick the colour', title: 'Pick the colour' });
+      well.value = it.hex.toLowerCase();
+      const hex = el('input', { type: 'text', class: 'tin num', spellcheck: 'false', maxlength: '7', 'aria-label': 'Hex value', title: 'Hex value' });
+      hex.value = it.hex;
+      const name = el('input', { type: 'text', class: 'tin', maxlength: '24', 'aria-label': 'Colour name', placeholder: 'Name' });
+      name.value = it.name;
+      const del = el('button', { type: 'button', class: 'ib sm', html: ICON.trash, 'aria-label': 'Remove ' + it.name, title: 'Remove this colour', onclick: () => { Custom.remove(it); editing = null; fill(); } });
+      // the row above follows while the value changes; the list itself is redrawn only when a change is done
+      const show = () => { const r = rowOf.get(it); if (!r) return; r.querySelector('.cr-s').style.background = it.hex; r.querySelector('.cr-m').textContent = it.hex.replace('#', ''); r.querySelector('.cr-n').textContent = it.name || it.hex; };
+      const apply = (v, commit) => {
+        if (!U.isHex(v)) return false;
+        if (!Custom.setHex(it, v, { commit })) { if (commit) toast('That colour is already in the palette'); return false; }
+        show(); return true;
+      };
+      well.addEventListener('input', () => { if (apply(well.value, false)) hex.value = it.hex; });
+      well.addEventListener('change', () => { apply(well.value, true); hex.value = it.hex; well.value = it.hex.toLowerCase(); });
+      hex.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') hex.blur(); });
+      hex.addEventListener('change', () => { apply(hex.value.trim(), true); hex.value = it.hex; well.value = it.hex.toLowerCase(); });
+      name.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') name.blur(); });
+      name.addEventListener('input', () => { Custom.rename(it, name.value); show(); });
+      name.addEventListener('change', () => { if (!name.value.trim()) { Custom.rename(it, it.hex); name.value = it.name; show(); } });
+      editor.append(el('div', { class: 'cp-edr' }, well, hex, del), name);
     }
-    if (c.none) solid.append(item(null, 'Transparent', null, () => !!C().transparent, () => Store.set('color.transparent', true)));
-    body.append(c.bg ? vis(solid, () => C().bgMode !== 'gradient') : solid);
+    function fill() {
+      solid.replaceChildren(); rowOf.clear();
+      for (const p of Custom.pal().filter(c.filter || (() => true))) {
+        const row = item(p.hex, p.name || p.hex, p.hex, () => !(c.bg && C().transparent) && String(cur()).toUpperCase() === p.hex.toUpperCase(), () => pick(p.hex));
+        if (!p.custom) { solid.append(row); continue; }
+        rowOf.set(p, row);
+        const ed = el('button', { type: 'button', class: 'ib sm cp-e', html: ICON.edit, 'aria-label': 'Edit ' + p.name, title: 'Edit this colour', 'aria-pressed': String(editing === p), onclick: () => { editing = editing === p ? null : p; fill(); } });
+        solid.append(el('div', { class: 'cp-row' }, row, ed));
+      }
+      if (c.none) solid.append(item(null, 'Transparent', null, () => !!C().transparent, () => Store.set('color.transparent', true)));
+      solid.append(el('button', { type: 'button', class: 'cp-i cp-new', title: 'Make a colour of your own. It joins the palette on every page', onclick: () => {
+        const it = Custom.add(String(cur())); pick(it.hex); editing = it; fill();
+        const h = editor.querySelector('input[type="text"]'); if (h) { h.focus(); h.select(); }
+      } }, el('span', { class: 'cr-s plus', html: ICON.plus }), el('span', { class: 'cr-n', text: 'New colour' })));
+      drawEditor(); refresh();
+      // the list grew or shrank: keep the whole popover on screen
+      if (pop.isConnected) {
+        const h = pop.offsetHeight, top = parseFloat(pop.style.top) || 0;
+        if (top + h > innerHeight - 8) pop.style.top = Math.max(8, innerHeight - h - 8) + 'px';
+        // in a short window the popover scrolls: bring what is being edited into view
+        if (editing) editor.scrollIntoView({ block: 'nearest' });
+      }
+    }
+    fill();
+    const solidBox = el('div', { class: 'cp-s' }, solid, editor);
+    body.append(c.bg ? vis(solidBox, () => C().bgMode !== 'gradient') : solidBox);
     if (c.bg) {
       const grads = el('div', { class: 'cp-l', role: 'listbox' });
-      Brand.GRADIENTS.forEach((gr, i) => grads.append(item(`linear-gradient(135deg, ${gr.a}, ${gr.b})`, gr.name, null, () => C().bgPair === i, () => Store.patch({ color: { bgPair: i, bgMode: 'gradient', transparent: false } }))));
+      Brand.GRADIENTS.forEach((gr, i) => (!gr.old || C().bgPair === i) && grads.append(item(`linear-gradient(135deg, ${gr.a}, ${gr.b})`, gr.name, null, () => C().bgPair === i, () => Store.patch({ color: { bgPair: i, bgMode: 'gradient', transparent: false } }))));
       const extra = el('div', { class: 'rows' }, el('div', { class: 'cp-sep' }), toggle({ path: 'color.bgFlip', label: 'Flip direction' }));
       if (c.angle) extra.append(scrub({ path: c.angle, label: 'Angle', unit: '°' }));
       body.append(vis(el('div', { class: 'rows' }, grads, extra), () => C().bgMode === 'gradient'));
@@ -5379,8 +5507,10 @@ const App = (() => {
     const L = Store.get(), c = L.canvas;
     if (X.fmt === 'svg') {
       expPane.append(UI.toggle({ get: () => X.bg && !L.color.transparent, onSet: (v) => { X.bg = v; UI.refresh(); }, label: 'Background layer' }));
-      expPane.append(UI.toggle({ get: () => X.merge, onSet: (v) => { X.merge = v; UI.refresh(); }, label: 'One path per colour' }));
-      expPane.append(UI.toggle({ get: () => X.clip, onSet: (v) => { X.clip = v; UI.refresh(); }, label: 'Clip emblems to frame' }));
+      // a page can word these for what it draws, or drop the one that does not apply (REG.svg)
+      const so = (REG && REG.svg) || {};
+      expPane.append(UI.toggle({ get: () => X.merge, onSet: (v) => { X.merge = v; UI.refresh(); }, label: so.merge || 'One path per colour' }));
+      if (so.clip !== false) expPane.append(UI.toggle({ get: () => X.clip, onSet: (v) => { X.clip = v; UI.refresh(); }, label: 'Clip emblems to frame' }));
       expPane.append(el('div', { class: 'pair' }, el('button', { type: 'button', class: 'btn primary', text: 'Copy for Figma', onclick: () => doSVG(true) }), el('button', { type: 'button', class: 'btn', text: 'Download', onclick: () => doSVG(false) })));
       expNote.textContent = `${c.w} × ${c.h}`;
     } else if (X.fmt === 'png') {
@@ -5409,11 +5539,11 @@ const App = (() => {
   async function doSVG(copy) {
     const L = Store.get(), t0 = performance.now();
     const { text, shapes } = Engine.svg(L, Engine.st.frame, { background: X.bg, merge: X.merge, clip: X.clip });
-    const kb = Math.round(text.length / 1024);
+    const kb = Math.round(text.length / 1024), noun = (REG && REG.svg && REG.svg.noun) || 'emblems';
     if (copy) {
       const ok = await U.copyText(text);
-      UI.toast(ok ? `Copied ${shapes} emblems (${kb} KB). Paste in Figma with ${KEYS.mod}V` : 'Copy failed. Use Download instead');
-    } else { const st = await U.download(new Blob([text], { type: 'image/svg+xml' }), fileName('svg')); UI.toast(saved(st, `SVG saved, ${shapes} emblems, ${kb} KB`)); }
+      UI.toast(ok ? `Copied ${shapes} ${noun} (${kb} KB). Paste in Figma with ${KEYS.mod}V` : 'Copy failed. Use Download instead');
+    } else { const st = await U.download(new Blob([text], { type: 'image/svg+xml' }), fileName('svg')); UI.toast(saved(st, `SVG saved, ${shapes} ${noun}, ${kb} KB`)); }
     return { text, shapes, ms: performance.now() - t0 };
   }
   async function doPNG() {
@@ -5727,9 +5857,9 @@ const App = (() => {
     else $('rightPanel').append(gridSection(), emblemSection(), colorSection(), loopSection());
     // the frame size sits pinned above the canvas, where its label was
     $('boardName').append(frameBar());
-    // Emblem and Sweep: how the camera is moved, pinned under the canvas
+    // Emblem and Sweep: how the camera is moved, pinned under the canvas (a page can name its own gestures)
     if (REG && REG.mount) $('boardUi').append(el('div', { class: 'nav-hint', 'aria-hidden': 'true' },
-      ...[['Drag', 'Orbit'], ['⇧ Drag', 'Move'], ['⌥ Scroll', 'Distance'], ['⌘ Scroll', 'Zoom']].map(([k, t]) => el('span', {}, el('b', { text: k }), ' ' + t))));
+      ...(REG.hint || [['Drag', 'Orbit'], ['⇧ Drag', 'Move'], ['⌥ Scroll', 'Distance'], ['⌘ Scroll', 'Zoom']]).map(([k, t]) => el('span', {}, el('b', { text: k }), ' ' + t))));
     tabify($('leftPanel'));
     // Studio: tone shapes the source, so it sits under it in the same panel (added after tabs, so it never becomes a tab)
     if (!REG) $('leftPanel').append(toneSection());
@@ -6987,7 +7117,7 @@ void main(){
   /* ---------------------------------------------------------------
      DOCUMENT · ranges, enums and defaults for the Space page
      --------------------------------------------------------------- */
-  const NAVY = '#00142D', LIME = '#B6EA00', WHITE = '#FFFFFF', SAPPHIRE = '#004992', RUBY = '#FF1322', DIAMOND = '#CCE6ED', SEA = '#DDDCD8';
+  const NAVY = '#00142D', LIME = '#B6EA00', WHITE = '#FFFFFF';
   const worldsDefault = () => Object.fromEntries(WORLDS.map((x) => [x.id, Object.fromEntries(x.params.map((p) => [p.k, p.def]))]));
   const spec = {
     'space.size': { min: 0.05, max: 4, step: 0.01 }, 'space.angle': { min: -180, max: 180, step: 1 }, 'space.bank': { min: -180, max: 180, step: 1 },
@@ -7020,7 +7150,7 @@ void main(){
     render: { style: 'flat', light: 135, shade: 0.55, stroke: 0.01 },
     cam: { lens: 'persp', fov: 72, dist: 2, yaw: 0, pitch: 0, roll: 0, tx: 0, ty: 0, tz: -2, move: 'still', amount: 0.5, turns: 1 },
     fx: { fog: 0, dof: 0, focus: 0, farBlur: 0.4, bloom: 0, bloomSize: 0.5, thr: 0.65 },
-    color: { bg: NAVY, fg: LIME, hi: SAPPHIRE, mode: 'solid', opacity: 1, opLow: 0.3, fade: false, transparent: false, bgMode: 'solid', bgPair: 0, bgFlip: false },
+    color: { bg: NAVY, fg: LIME, hi: LIME, mode: 'solid', opacity: 1, opLow: 0.3, fade: false, transparent: false, bgMode: 'solid', bgPair: 0, bgFlip: false },
     motion: { loop: 6, ease: [0.83, 0, 0.17, 1], hold: 0.25, wave: 'off', drift: 0 },
   };
   Look.register('space', { spec, enums, defaults });
@@ -7036,16 +7166,10 @@ void main(){
   // looks start with no effects; fog, glow and blur are the user's to add
   const fxo = () => ({ fog: 0, dof: 0, focus: 0, farBlur: 0.4, bloom: 0, bloomSize: 0.5, thr: 0.65 });
   const LOOKS = [
-    { id: 'rotate', group: '', name: 'Rotate', hint: 'A single deep-navy vortex arm turning toward you in Sapphire tones',
-      look: {space: {world: 'vortex', size: 0.39, point: 'path', face: 'surface', angle: 0, bank: 0, flow: 1, turn: 0, drive: 'off', map: 'screen', minSize: 0.15, reveal: 'off', span: 0.25, worlds: {vortex: {arms: 1, perTurn: 25, growth: 1.2, cone: 0.59, reach: 20}}}, mesh: {kind: 'card', depth: 0.2, steps: 4}, render: {style: 'flat'}, cam: {lens: 'persp', fov: 52, dist: 9.778, yaw: 29.8, pitch: -48.7, roll: 0, tx: -1.653, ty: 3.103, tz: 9.899, move: 'still', amount: 0.5, turns: 1}, fx: {fog: 0, dof: 0, focus: 0, farBlur: 0.4, bloom: 0, bloomSize: 0.5, thr: 0.65}, color: {bg: '#00142D', fg: '#00142D', hi: '#004992', mode: 'tonal', opacity: 1, opLow: 0.3, fade: false, transparent: false, bgMode: 'solid', bgPair: 0, bgFlip: false}, motion: {loop: 5, ease: [0.83, 0, 0.17, 1], hold: 0.25, wave: 'off', spread: 0.5, drift: 0}} },
     { id: 'forward', group: '', name: 'Forward', hint: 'Lime arrows streaming forward through a wide three-arm vortex, revealing in waves',
-      look: {space: {world: 'vortex', worlds: {vortex: {arms: 3, perTurn: 20, growth: 1.2, cone: 1.06, reach: 4}}, size: 0.37, point: 'path', face: 'axis', angle: 0, bank: 0, flow: 2, turn: 0, drive: 'off', map: 'screen', minSize: 0.15, reveal: 'wave', span: 0.25}, mesh: {kind: 'solid', depth: 0.02, steps: 4}, render: {style: 'flat', light: 135, shade: 0.55, stroke: 0.01}, cam: {lens: 'persp', fov: 86, dist: 2.793, yaw: -323.3, pitch: -51, roll: 0, tx: 1.463, ty: 4.434, tz: 3.157, move: 'still', amount: 0.5, turns: 1}, fx: {fog: 0, dof: 0, focus: 0, farBlur: 0.4, bloom: 0, bloomSize: 0.5, thr: 0.65}, color: {bg: '#00142D', fg: '#B6EA00', hi: '#CCE6ED', mode: 'solid', opacity: 1, opLow: 0.3, fade: false, transparent: false, bgMode: 'solid', bgPair: 0, bgFlip: false}, motion: {loop: 5, ease: [0.83, 0, 0.17, 1], hold: 0.25, wave: 'off', spread: 0.5, drift: 0}} },
-    { id: 'blueprint', group: '', name: 'Outline', hint: 'Blue outlined arrows rushing through a tunnel, close up',
-      look: {space: {world: 'tunnel', size: 0.43, point: 'path', face: 'surface', angle: 0, bank: 0, flow: 1, turn: 0, drive: 'off', map: 'screen', minSize: 0.15, reveal: 'wave', span: 1, worlds: {tunnel: {arms: 12, perTurn: 9, radius: 0.76, pitch: 2.6, length: 26}}}, mesh: {kind: 'card', depth: 0.12, steps: 4}, render: {style: 'outline', stroke: 0.005}, cam: {lens: 'persp', fov: 57, dist: 0.473, yaw: 52.2, pitch: -20.9, roll: -49.5, tx: 0.264, ty: -0.007, tz: 0.396, move: 'still', amount: 0.5, turns: 1}, fx: {fog: 0, dof: 0, focus: 0, farBlur: 0.4, bloom: 0, bloomSize: 0.5, thr: 0.65}, color: {bg: '#00142D', fg: '#004992', hi: '#CCE6ED', mode: 'solid', opacity: 1, opLow: 0.3, fade: false, transparent: false, bgMode: 'solid', bgPair: 0, bgFlip: false}, motion: {loop: 5, ease: [0.83, 0, 0.17, 1], hold: 0.25, wave: 'off', spread: 0.5, drift: 0}} },
+      look: {space: {world: 'vortex', worlds: {vortex: {arms: 3, perTurn: 20, growth: 1.2, cone: 1.06, reach: 4}}, size: 0.37, point: 'path', face: 'axis', angle: 0, bank: 0, flow: 2, turn: 0, drive: 'off', map: 'screen', minSize: 0.15, reveal: 'wave', span: 0.25}, mesh: {kind: 'solid', depth: 0.02, steps: 4}, render: {style: 'flat', light: 135, shade: 0.55, stroke: 0.01}, cam: {lens: 'persp', fov: 86, dist: 2.793, yaw: -323.3, pitch: -51, roll: 0, tx: 1.463, ty: 4.434, tz: 3.157, move: 'still', amount: 0.5, turns: 1}, fx: {fog: 0, dof: 0, focus: 0, farBlur: 0.4, bloom: 0, bloomSize: 0.5, thr: 0.65}, color: {bg: '#00142D', fg: '#B6EA00', hi: '#F5F7FA', mode: 'solid', opacity: 1, opLow: 0.3, fade: false, transparent: false, bgMode: 'solid', bgPair: 0, bgFlip: false}, motion: {loop: 5, ease: [0.83, 0, 0.17, 1], hold: 0.25, wave: 'off', spread: 0.5, drift: 0}} },
     { id: 'ringrotate', group: '', name: 'Ring Rotate', hint: 'Lime arrows on concentric rings turning in alternate directions, seen flat',
       look: {space: {world: 'rings', worlds: {rings: {rings: 13, inner: 0.5, outer: 2.7, flare: 0.55, density: 1, stack: 0, alt: 'alt'}}, size: 0.95, point: 'in', face: 'axis', angle: 0, bank: 0, flow: 2, turn: 0, drive: 'off', map: 'screen', minSize: 0.15, reveal: 'wave', span: 0.25}, mesh: {kind: 'card', depth: 0.2, steps: 4}, render: {style: 'flat', light: 135, shade: 0.55, stroke: 0.01}, cam: {lens: 'ortho', fov: 40, dist: 2.512, yaw: 0, pitch: 0, roll: 0, tx: 0, ty: 0, tz: 0, move: 'still', amount: 0.5, turns: 1}, fx: {fog: 0, dof: 0, focus: 0, farBlur: 0.4, bloom: 0, bloomSize: 0.5, thr: 0.65}, color: {bg: '#00142D', fg: '#B6EA00', hi: '#00142D', mode: 'solid', opacity: 1, opLow: 0.3, fade: false, transparent: false, bgMode: 'solid', bgPair: 0, bgFlip: false}, motion: {loop: 6, ease: [0.83, 0, 0.17, 1], hold: 0.25, wave: 'off', spread: 0.5, drift: 0}} },
-    { id: 'globe', group: '', name: 'Globe', hint: 'A turning globe of small Sapphire arrows fading with depth, seen from above',
-      look: {space: {world: 'globe', size: 0.28, point: 'path', face: 'axis', angle: 124, bank: 180, flow: 2, turn: 1, drive: 'off', map: 'screen', minSize: 0.15, reveal: 'wave', span: 0.25, worlds: {globe: {count: 763}}}, mesh: {kind: 'card', depth: 0, steps: 4}, render: {style: 'flat'}, cam: {lens: 'persp', fov: 40, dist: 2.39, yaw: -116.6, pitch: 41.6, roll: 0, tx: 0.725, ty: 0.538, tz: -0.34, move: 'still', amount: 0.5, turns: 1}, fx: {fog: 0, dof: 0, focus: 0, farBlur: 0.4, bloom: 0, bloomSize: 0.5, thr: 0.65}, color: {bg: '#00142D', fg: '#004992', hi: '#00142D', mode: 'depth', opacity: 1, opLow: 0.3, fade: false, transparent: false, bgMode: 'solid', bgPair: 0, bgFlip: false}, motion: {loop: 5, ease: [0.83, 0, 0.17, 1], hold: 0.25, wave: 'off', spread: 0.5, drift: 0}} },
   ];
   const GROUPS = [''];   // one group, no heading
 
@@ -8043,7 +8167,7 @@ void main(){
   /* ---------------------------------------------------------------
      DOCUMENT
      --------------------------------------------------------------- */
-  const NAVY = '#00142D', LIME = '#B6EA00', WHITE = '#FFFFFF', SAPPHIRE = '#004992', RUBY = '#FF1322', DIAMOND = '#CCE6ED';
+  const NAVY = '#00142D', LIME = '#B6EA00', WHITE = '#FFFFFF';
   const kindsDefault = () => Object.fromEntries(STRUCTS.map((x) => [x.id, Object.fromEntries(x.params.map((p) => [p.k, p.def]))]));
   const spec = {
     'sweep.seed': { min: 1, max: 9999, step: 1 }, 'sweep.light': { min: -180, max: 180, step: 1 }, 'sweep.lightZ': { min: -1, max: 1, step: 0.01 },
@@ -8064,7 +8188,7 @@ void main(){
       lines: 'long', lineAlpha: 0.55, lineWidth: 1, extend: 0.6, motion: 'turn', speed: 1, amount: 0.5, pulses: 3, bgAngle: 32, spot: 0, spotX: -0.4, spotY: -0.3, spotSize: 0.5, glowTint: 'hi' },
     cam: { lens: 'persp', fov: 40, dist: 4.6, yaw: 0, pitch: 0, roll: 0, tx: 0, ty: 0, tz: 0, move: 'still', amount: 0.4, turns: 1 },
     fx: { fog: 0, dof: 0, focus: 0, farBlur: 0.4, bloom: 0, bloomSize: 0.5, thr: 0.55 },
-    color: { bg: NAVY, fg: SAPPHIRE, hi: DIAMOND, mode: 'solid', opacity: 1, transparent: false, bgMode: 'gradient', bgPair: 3, bgFlip: true },
+    color: { bg: NAVY, fg: NAVY, hi: LIME, mode: 'solid', opacity: 1, transparent: false, bgMode: 'solid', bgPair: 0, bgFlip: false },
     motion: { loop: 8, ease: [0.83, 0, 0.17, 1], hold: 0.3, wave: 'off', drift: 0 },
   };
   Look.register('sweep', { spec, enums, defaults });
